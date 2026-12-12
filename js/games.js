@@ -8,7 +8,7 @@
   NT.GAMES = [
     { id: 'stroop', no: '①', title: '逆ストループ', sub: 'いみ？ いろ？ 切りかえて答える', repo: 'nou-tore', path: 'games/stroop.html', ready: true, mode: 'normal', unit: '点' },
     { id: 'memory', no: '②', title: '記憶の部屋', sub: 'へやの 変化を さがす', repo: 'kioku-no-heya', path: '', ready: true, mode: 'normal', unit: '点' },
-    { id: 'domino', no: '③', title: '計算ドミノ', sub: '答えが つぎの 問題に', repo: 'keisan-domino', path: '', ready: true, mode: 'normal', unit: '枚' },
+    { id: 'domino', no: '③', title: '計算ドミノ', sub: '答えが つぎの 問題に', repo: 'keisan-domino', path: '', ready: true, mode: 'normal', unit: '枚', chMul: 50 }, // チャレンジの合計では 1枚＝50点
     { id: 'hitofude', no: '④', title: '一筆書きパズル', sub: 'すべての線を 1回ずつ', repo: 'hitofude', path: '', ready: true, mode: 'normal', unit: '点' }
   ];
   NT.HOME = { repo: 'nou-tore', path: '' };
@@ -44,7 +44,7 @@
     var ch = NT.store.challenge() || { scores: {}, detail: {} };
     var total = 0, done = 0, next = null;
     games.forEach(function (g) {
-      if (ch.scores[g.id] !== undefined) { total += ch.scores[g.id]; done++; }
+      if (ch.scores[g.id] !== undefined) { total += ch.scores[g.id] * (g.chMul || 1); done++; }
       else if (!next) next = g;
     });
     return { games: games, scores: ch.scores, detail: ch.detail, total: total, done: done, count: games.length, complete: done === games.length, next: next };

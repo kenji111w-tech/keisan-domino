@@ -292,7 +292,7 @@
       '<p class="ch-mine">' + (chFirst ? 'きょうの きろく：' + score + unit : 'きょうの きろくは 1回目の ' + cs.scores[gameId] + unit + ' です') + '</p>';
     h += '<ol class="ch-list">' + cs.games.map(function (g) {
       var s = cs.scores[g.id];
-      return '<li class="' + (s !== undefined ? 'done' : '') + (g.id === gameId ? ' me' : '') + '"><span>' + g.no + ' ' + NT.esc(g.title) + '</span><b>' + (s !== undefined ? s + g.unit : 'まだ') + '</b></li>';
+      return '<li class="' + (s !== undefined ? 'done' : '') + (g.id === gameId ? ' me' : '') + '"><span>' + g.no + ' ' + NT.esc(g.title) + '</span><b>' + (s !== undefined ? s + g.unit + (g.chMul ? '<small>（' + s * g.chMul + '点）</small>' : '') : 'まだ') + '</b></li>';
     }).join('') + '</ol>';
     if (cs.complete) h += '<p class="ch-total" id="ch-total">ごうけい <b>' + cs.total + '</b>点</p>';
     return h + '</div>';
@@ -322,7 +322,7 @@
       var s = st.scores[g.id];
       var det = st.detail[g.id] || {};
       var mark = s === undefined ? '⬜' : '✅';
-      var line = mark + ' ' + g.no + ' ' + (s === undefined ? 'まだ' : s + g.unit);
+      var line = mark + ' ' + g.no + ' ' + (s === undefined ? 'まだ' : s + g.unit + (g.chMul ? '（' + s * g.chMul + '点）' : ''));
       if (s !== undefined && typeof det.acc === 'number') line += ' ' + NT.bar(det.acc, 5);
       if (s !== undefined && typeof det.stars === 'number') line += ' ' + new Array(det.stars + 1).join('⭐');
       lines.push(line);
