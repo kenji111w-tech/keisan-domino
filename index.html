@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>③ 計算ドミノ — あたまの たいそう</title>
+<meta name="description" content="答えが つぎの 問題の 最初の数になる 計算の 頭の体操ゲーム">
+<meta name="theme-color" content="#0b5f63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="計算ドミノ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/domino.css">
+</head>
+<body>
+<section class="screen wrap" id="scr-ready"></section>
+
+<section class="screen play" id="scr-play" hidden>
+  <div class="hud">
+    <button class="iconbtn" id="quit" aria-label="やめる">やめる</button>
+    <div class="mid" id="lives"></div>
+    <div class="scorebox"><b id="count">0</b><span>まい</span></div>
+  </div>
+  <div class="row" id="row" aria-label="ならべた ドミノ"></div>
+  <div class="qcard">
+    <div class="qline" id="qline" aria-live="polite"></div>
+    <div class="qtimes"><div class="timebar" id="qbar"><i id="qtime"></i></div><span class="qsec"><b id="qsec">10.0</b>びょう</span></div>
+    <div class="flash" id="flash" aria-live="assertive"></div>
+  </div>
+  <div class="pad" id="pad"></div>
+  <div class="countdown" id="countdown" hidden></div>
+</section>
+
+<section class="screen wrap" id="scr-result" hidden></section>
+
+<div id="modals"></div>
+
+<script>window.NT_HERE = { repo: 'keisan-domino', depth: 0 };</script>
+<script src="js/core.js"></script>
+<script src="js/games.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/domino.js"></script>
+</body>
+</html>
