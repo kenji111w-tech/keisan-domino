@@ -20,6 +20,18 @@ PLAYING_JS = "!document.getElementById('scr-play').hidden"
 PRE = None
 def START(pg):
     pg.click('#start')
+
+def RESULT(pg):
+    # 2回まちがえると おわり → 結果（②④も同じ shell.js の結果画面）
+    pg.click('#start')
+    for _ in range(2):
+        pg.wait_for_function("window.__domino && __domino.phase()==='ask'", timeout=15000)
+        a = pg.evaluate("__domino.question().ans")
+        w = a + 1 if len(str(a + 1)) == len(str(a)) else a - 1
+        for ch in str(w):
+            pg.locator('#pad [data-k="%s"]' % ch).dispatch_event('pointerdown')
+        pg.wait_for_timeout(1600)
+    pg.wait_for_selector('#scr-result:not([hidden])', timeout=20000)
 # --------------------------
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -88,8 +100,16 @@ def open_page(b, mode, query='', w=390, h=844, seen=True, mobile=True):
     return ctx, pg, errs
 
 
+H1_JS = "(()=>{const h=document.querySelector('h1');return h?[Math.round(h.getBoundingClientRect().width),Math.round(h.getBoundingClientRect().height)]:null})()"
+
 with sync_playwright() as p:
     b = p.chromium.launch()
+    h1_off = {}
+    for (w, h) in SIZES:
+        ctx, pg, errs = open_page(b, 'off', w=w, h=h)
+        if PRE: PRE(pg)
+        h1_off[(w, h)] = pg.evaluate(H1_JS)
+        ctx.close()
     print('[%s] キットあり（手元の kit）' % GAME_ID)
     for (w, h) in SIZES:
         ctx, pg, errs = open_page(b, 'local', w=w, h=h)
@@ -102,13 +122,15 @@ with sync_playwright() as p:
         ok(pg.is_visible('a.kyb-other'), tag + ' 「ほかのゲーム」ボタンが見える')
         bb = pg.locator('a.kyb-other').bounding_box()
         ok(bb and bb['height'] >= 30 and bb['width'] >= 80, tag + ' ボタンが押しやすい大きさ', bb)
+        h1 = pg.evaluate(H1_JS)
+        ok(h1 == h1_off[(w, h)], tag + ' 帯を入れても タイトルの大きさが変わらない', (h1, h1_off[(w, h)]))
         bad = pg.evaluate(OVERLAP_JS)
         ok(not bad, tag + ' 帯がほかのボタン・文字に重ならない／はみ出さない', bad)
         ok(pg.evaluate("(()=>{const s=document.querySelector('.kyb-stamp');return !!s&&getComputedStyle(s).opacity!=='0'})()"), tag + ' 右下の刻印が出る（スタート画面）')
         if (w, h) == SIZES[0] and SHOTS:
             pg.screenshot(path=str(SHOTS / ('kit_%s.png' % SHOT)))
         ok(not errs, tag + ' エラー 0', errs)
-        if (w, h) == SIZES[0]:
+        if (w, h) == SIZES[0] and START:
             START(pg)
             pg.wait_for_timeout(900)
             ok(pg.evaluate("document.querySelector('.kyb-stamp').classList.contains('kyb-hide')"), 'ゲーム中は右下の刻印を隠す')
@@ -116,9 +138,27 @@ with sync_playwright() as p:
             ok(not errs, 'ゲームを始めても エラー 0', errs)
         ctx.close()
 
+    # 結果画面でキュッポの一言（RESULT があるゲームだけ）
+    if globals().get('RESULT'):
+        for mode in ('local', 'off'):
+            ctx, pg, errs = open_page(b, mode)
+            if PRE: PRE(pg)
+            RESULT(pg)
+            if mode == 'local':
+                pg.wait_for_selector('.kyb-say.kyb-show', timeout=8000)
+                print('      キュッポ（結果）：「%s」' % pg.locator('.kyb-say').inner_text())
+                ok(True, '結果画面で キュッポの一言')
+            ok(not errs, '結果まで エラー 0（キット%s）' % ('あり' if mode == 'local' else 'なし'), errs)
+            ctx.close()
+
+    # ゲームごとの追加の確かめ
+    if globals().get('EXTRA'):
+        EXTRA(b, open_page, ok)
+
     # ?tutorial=1（遊び方を見たことがある人でも、最初にお手本／遊び方が出る）
     ctx, pg, errs = open_page(b, 'local', query='?tutorial=1')
     pg.wait_for_timeout(500)
+    if globals().get('TUT_PREP'): TUT_PREP(pg)
     ok(pg.evaluate(TUT_OPEN_JS), '?tutorial=1 → 最初に お手本／遊び方が出る')
     ok(pg.locator('.kyb-say.kyb-show').count() == 1, '?tutorial=1 → キュッポの一言が出る', pg.locator('.kyb-say').inner_text() if pg.locator('.kyb-say').count() else '')
     if pg.locator('.kyb-say').count(): print('      キュッポ：「%s」' % pg.locator('.kyb-say').inner_text())
@@ -135,13 +175,15 @@ with sync_playwright() as p:
     ok(pg.locator('.kyb-bar,.kyb-stamp').count() == 0, '帯・刻印は出ない（何も壊れない）')
     ok(pg.evaluate("(()=>{const e=document.querySelector('" + SLOT_SEL + "');return !!e&&e.getBoundingClientRect().height<1})()"), '空き場所は高さ0（すき間が空かない）')
     if PRE: PRE(pg)
-    START(pg)
-    pg.wait_for_timeout(900)
-    ok(pg.evaluate(PLAYING_JS), 'キットなしでも ゲームを始められる')
+    if START:
+        START(pg)
+        pg.wait_for_timeout(900)
+        ok(pg.evaluate(PLAYING_JS), 'キットなしでも ゲームを始められる')
     ok(not errs, 'キットなし エラー 0', errs)
     ctx.close()
     ctx, pg, errs = open_page(b, 'off', query='?tutorial=1')
     pg.wait_for_timeout(500)
+    if globals().get('TUT_PREP'): TUT_PREP(pg)
     ok(pg.evaluate(TUT_OPEN_JS), 'キットなしでも ?tutorial=1 で お手本／遊び方が出る')
     ok(not errs, 'キットなし ?tutorial=1 エラー 0', errs)
     ctx.close()
