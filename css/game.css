@@ -137,3 +137,58 @@ body { overflow-x: hidden; }
 
 /* キュッポ工房の帯（キットが入れる。読めないときは高さ0） */
 #other-games-slot.kyb-slot-filled { margin-bottom: 10px; }
+
+/* --- KYUPPO UI（bright）に合わせた 3本（②③④）共通の調整（見た目のみ・3本で同じ） --- */
+:root[data-kyu-theme] .bar h1 { font-size: 24px; }
+:root[data-kyu-theme] .hero { border-radius: var(--kyu-r-lg); background: var(--kyu-surface); border-color: var(--kyu-ink); box-shadow: 0 var(--kyu-depth) 0 var(--kyu-ink); }
+:root[data-kyu-theme] .hero p { font-size: 18px; }
+:root[data-kyu-theme] .mode-btn { border-radius: var(--kyu-r); font-size: 21px; box-shadow: 0 var(--kyu-depth) 0 var(--kyu-ink); transition: transform .07s ease-out, box-shadow .07s ease-out; }
+:root[data-kyu-theme] .mode-btn:active:not(.locked) { transform: translateY(3px); box-shadow: 0 1px 0 var(--kyu-ink); }
+:root[data-kyu-theme] .mode-btn[aria-pressed="true"] { background: var(--navy); box-shadow: inset 0 0 0 3px #fff, 0 var(--kyu-depth) 0 var(--kyu-ink); }
+:root[data-kyu-theme] .mode-btn[aria-pressed="true"]::before { color: var(--kyu-key); }
+:root[data-kyu-theme] .mode-btn.locked { background: var(--kyu-bg-2); box-shadow: none; }
+:root[data-kyu-theme] .info-line { border-radius: var(--kyu-r); font-size: 17px; background: var(--kyu-surface); gap: 8px; }
+:root[data-kyu-theme] #best-label { white-space: nowrap; font-size: 19px; font-weight: 900; }
+:root[data-kyu-theme] .lv-dots { letter-spacing: 0; }
+:root[data-kyu-theme] .ch-banner { border-radius: var(--kyu-r); }
+:root[data-kyu-theme] .ch-banner b { color: var(--kyu-key); }
+:root[data-kyu-theme] .sub-actions .btn { min-height: 60px; font-size: 16px; white-space: nowrap; }
+@media (max-width: 350px) { :root[data-kyu-theme] .sub-actions .btn { font-size: 14px; } }
+:root[data-kyu-theme] .home-link { display: table; margin: 16px auto 4px; color: var(--kyu-ink-2); text-underline-offset: 4px; }
+/* プレイ中 */
+:root[data-kyu-theme] .hud .iconbtn { border-radius: 999px; }
+:root[data-kyu-theme] .timebar { background: var(--kyu-bg-2); }
+:root[data-kyu-theme] .scorebox b { font-family: var(--kyu-num); font-size: 32px; }
+:root[data-kyu-theme] .countdown { background: color-mix(in srgb, var(--kyu-bg) 97%, transparent); font-family: var(--kyu-num); }
+:root[data-kyu-theme] .float { border-radius: var(--kyu-r); }
+/* 結果：点数 → 自己ベスト → くらべ → すぐ「もう一度」→ くわしい記録 の順に（並びは CSS だけで入れかえ） */
+:root[data-kyu-theme] #scr-result:not([hidden]) { display: flex; flex-direction: column; }
+:root[data-kyu-theme] #scr-result > .res-actions { order: 1; margin: 2px 0 14px; }
+:root[data-kyu-theme] #scr-result > .notice, :root[data-kyu-theme] #scr-result > .panel { order: 2; }
+:root[data-kyu-theme] .stats span { font-size: 13px; }
+:root[data-kyu-theme] .res-actions .primary { min-height: 66px; font-size: 22px; letter-spacing: .16em; }
+:root[data-kyu-theme] .res-actions .btn:not(.primary) { font-size: 17px; white-space: nowrap; padding: 8px 6px; }
+:root[data-kyu-theme] .stamp-mark { color: #C4471A; }
+:root[data-kyu-theme] .tut-cap em { background: #FFF6D6; border-bottom-color: var(--kyu-key-ledge); }
+/* 低い画面：絵を小さくして「あそぶ」を最初の画面に入れる（右下の刻印とも重ならない） */
+@media (max-height: 700px) {
+  :root[data-kyu-theme] .hero { padding: 8px 10px; }
+  :root[data-kyu-theme] .hero svg { max-height: 130px; }
+  :root[data-kyu-theme] .hero p { font-size: 16px; margin-top: 4px; }
+  :root[data-kyu-theme] .modes { margin-bottom: 10px; }
+  :root[data-kyu-theme] .mode-btn { min-height: 72px; }
+  :root[data-kyu-theme] .info-line { padding: 6px 12px; margin-bottom: 10px; font-size: 16px; }
+}
+@media (max-height: 600px) {
+  :root[data-kyu-theme] .hero svg { display: none; }
+  :root[data-kyu-theme] .hero p { margin: 0; }
+  :root[data-kyu-theme] .mode-btn small { display: none; }
+  :root[data-kyu-theme] .mode-btn { min-height: 56px; }
+  :root[data-kyu-theme] .sub-actions .btn { min-height: 52px; }
+  :root[data-kyu-theme] #scr-result .res-score { padding: 12px 10px 14px; }
+  :root[data-kyu-theme] #scr-result .res-score .num { font-size: 60px; }
+  :root[data-kyu-theme] #scr-result .res-score .newbest { margin-top: 8px; }
+  :root[data-kyu-theme] #scr-result .stats div, :root[data-kyu-theme] #scr-result .cmp div { padding-top: 4px; padding-bottom: 4px; }
+  /* 320x568：点数のすぐ下に「もう一度」（くらべ・くわしい数字はその下へ）。右下の刻印にボタンがかからない */
+  :root[data-kyu-theme] #scr-result > .stats, :root[data-kyu-theme] #scr-result > .cmp { order: 2; }
+}

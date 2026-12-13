@@ -1,0 +1,186 @@
+/* ==========================================================================
+   KYUPPO UI  v1（キュッポ工房 8本の共通の見た目）
+   - 各ゲームのリポジトリに css/kyu-ui.css として同じものを置き、<link> の一番最後で読む。
+   - <html data-kyu-theme="dark">（暇つぶし：大人向けの落ち着いた濃い色）
+     <html data-kyu-theme="bright">（脳トレ：明るい背景・大きな文字とボタン）
+   - ゲームの中身（ルール・点数・記録のキー）には一切さわらない。見た目だけ。
+   - 古い変数（--bg / --card / --paper / --navy / --accent …）をここで置きかえるので、
+     各ゲームの既存の CSS はそのまま新しい色になる。
+   - 右下のキュッポ工房の刻印（キットの .kyb-stamp：30px・下から8px）とボタンが重ならないように、
+     画面の下に --kyu-stamp-room ぶんの余白をとる。
+   ========================================================================== */
+
+/* ---------- 共通の決まりごと（両テーマ） ---------- */
+:root[data-kyu-theme] {
+  --kyu-font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --kyu-num: "DIN Alternate", "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", var(--kyu-font);
+  /* ブランドの黄色は「押すところ」と「いいこと」だけに使う */
+  --kyu-key: #F5C21B;
+  --kyu-key-hi: #FFD54A;
+  --kyu-key-ledge: #B88F0C;     /* キットの「ほかのゲーム」ボタンと同じ影の色 */
+  --kyu-key-ink: #17151F;       /* キットの帯と同じ濃い色 */
+  --kyu-r: 14px;                /* ボタン・小さい箱 */
+  --kyu-r-lg: 20px;             /* 大きい箱（スコア・ヒーロー） */
+  --kyu-depth: 4px;             /* ボタンの厚み。押すと 1px まで沈む */
+  --kyu-stamp-room: 46px;       /* 右下の刻印（8px + 30px）＋すきま */
+  --kyu-ease: cubic-bezier(.2, .8, .2, 1);
+  --font: var(--kyu-font);
+  --num: var(--kyu-num);
+}
+
+/* ---------- テーマ：dark（暇つぶし・大人向け） ---------- */
+:root[data-kyu-theme="dark"] {
+  --kyu-bg: #121419;
+  --kyu-bg-2: #171A20;
+  --kyu-surface: #1C1F26;
+  --kyu-surface-2: #252932;
+  --kyu-line: #2F343E;
+  --kyu-ink: #EDEEF0;
+  --kyu-ink-2: #979DA9;
+  --kyu-ledge: #0A0B0E;
+  --kyu-good: #5BC98C;
+  --kyu-bad: #F06A5A;
+  /* 既存の変数を置きかえ */
+  --bg: var(--kyu-bg); --bg-2: var(--kyu-bg-2); --card: var(--kyu-surface); --card-2: var(--kyu-surface-2);
+  --ink: var(--kyu-ink); --ink-2: var(--kyu-ink-2); --line: var(--kyu-line);
+  --accent: var(--kyu-key); --accent-ink: var(--kyu-key-ink); --gold: var(--kyu-key);
+  --good: var(--kyu-good); --bad: var(--kyu-bad);
+  color-scheme: dark;
+}
+
+/* ---------- テーマ：bright（脳トレ・明るく大きく） ---------- */
+:root[data-kyu-theme="bright"] {
+  --kyu-bg: #EEF2F7;
+  --kyu-bg-2: #E3E9F1;
+  --kyu-surface: #FFFFFF;
+  --kyu-surface-2: #F5F7FA;
+  --kyu-line: #C9D2DE;
+  --kyu-ink: #18213A;
+  --kyu-ink-2: #4A5672;
+  --kyu-ledge: #18213A;
+  --kyu-good: #0B7A5A;
+  --kyu-bad: #B23A00;
+  --paper: var(--kyu-bg); --card: var(--kyu-surface); --ink: var(--kyu-ink); --ink-2: var(--kyu-ink-2);
+  --line: var(--kyu-line); --navy: #1F2A44;
+  --accent: var(--kyu-key); --accent-ink: #6E5200;
+  --good: var(--kyu-good); --bad: var(--kyu-bad);
+  color-scheme: light;
+}
+
+:root[data-kyu-theme] body { font-family: var(--kyu-font); background: var(--kyu-bg); color: var(--kyu-ink); font-feature-settings: "palt"; }
+:root[data-kyu-theme="bright"] body { font-size: 19px; }
+
+/* ---------- 画面の切りかえ（ふわっと出る。動きを減らす設定なら出ない） ---------- */
+:root[data-kyu-theme] .screen:not([hidden]) { animation: kyu-in .22s var(--kyu-ease) both; }
+@keyframes kyu-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 刻印と重ならない下の余白 ---------- */
+:root[data-kyu-theme] .wrap { padding-bottom: calc(20px + var(--kyu-stamp-room) + var(--sab)); }
+:root[data-kyu-theme] .again-bar {
+  margin-bottom: calc(-20px - var(--kyu-stamp-room) - var(--sab));
+  padding-bottom: calc(var(--kyu-stamp-room) - 4px + var(--sab));
+  background: linear-gradient(transparent, var(--kyu-bg) 28%);
+}
+
+/* ---------- ボタン（形・角丸・厚み・押したときの沈み） ---------- */
+:root[data-kyu-theme] .btn,
+:root[data-kyu-theme] .iconbtn {
+  border-radius: var(--kyu-r);
+  box-shadow: 0 var(--kyu-depth) 0 var(--kyu-ledge);
+  transition: transform .07s ease-out, box-shadow .07s ease-out, background-color .15s, filter .15s;
+}
+:root[data-kyu-theme] .btn:active:not(:disabled),
+:root[data-kyu-theme] .iconbtn:active {
+  transform: translateY(calc(var(--kyu-depth) - 1px));
+  box-shadow: 0 1px 0 var(--kyu-ledge);
+}
+:root[data-kyu-theme] .btn { font-weight: 800; letter-spacing: .04em; }
+/* 主役のボタン＝ブランドの黄色（どのゲームでも同じ形・同じ色） */
+:root[data-kyu-theme] .btn.primary {
+  background: var(--kyu-key); color: var(--kyu-key-ink); border: 0;
+  box-shadow: 0 var(--kyu-depth) 0 var(--kyu-key-ledge); text-shadow: none;
+}
+:root[data-kyu-theme] .btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--kyu-key-ledge); }
+:root[data-kyu-theme] .btn.line { box-shadow: 0 var(--kyu-depth) 0 #04893b; }
+:root[data-kyu-theme] .btn.line:active { box-shadow: 0 1px 0 #04893b; }
+:root[data-kyu-theme] .btn:focus-visible,
+:root[data-kyu-theme] .iconbtn:focus-visible,
+:root[data-kyu-theme] .switch:focus-visible { outline: 3px solid var(--kyu-key); outline-offset: 3px; }
+:root[data-kyu-theme] .ready-actions .primary,
+:root[data-kyu-theme] .again-bar .btn { min-height: 66px; font-size: 22px; letter-spacing: .16em; }
+:root[data-kyu-theme] .switch.on { background: var(--kyu-key); color: var(--kyu-key-ink); border-color: transparent; }
+
+/* dark：ボタンは面で見せる（線は細く） */
+:root[data-kyu-theme="dark"] .btn { background: var(--kyu-surface-2); border: 1px solid var(--kyu-line); color: var(--kyu-ink); }
+:root[data-kyu-theme="dark"] .btn.primary { border: 0; background: var(--kyu-key); color: var(--kyu-key-ink); }
+:root[data-kyu-theme="dark"] .btn.line { background: #06c755; color: #fff; border: 0; }
+:root[data-kyu-theme="dark"] .iconbtn { background: var(--kyu-surface); border: 1px solid var(--kyu-line); }
+
+/* bright：濃い線で縁どり、大きな文字 */
+:root[data-kyu-theme="bright"] .btn { border: 2px solid var(--kyu-ink); background: var(--kyu-surface); color: var(--kyu-ink); min-height: 56px; font-size: 19px; }
+:root[data-kyu-theme="bright"] .btn.primary { border: 2px solid var(--kyu-key-ink); }
+:root[data-kyu-theme="bright"] .btn.small { min-height: 44px; font-size: 17px; }
+:root[data-kyu-theme="bright"] .iconbtn { border: 2px solid var(--kyu-ink); border-radius: var(--kyu-r); background: var(--kyu-surface); }
+
+/* ---------- タイトル画面（名前 → ひとこと → 自己ベスト → 大きなスタート） ---------- */
+:root[data-kyu-theme] .info-line { border-radius: var(--kyu-r); }
+:root[data-kyu-theme="dark"] .hero { border-radius: var(--kyu-r-lg); background: var(--kyu-surface); }
+:root[data-kyu-theme="dark"] .hero p { color: var(--kyu-ink-2); font-weight: 600; letter-spacing: .06em; }
+:root[data-kyu-theme="dark"] .title-logo small { color: var(--kyu-ink-2); letter-spacing: .36em; }
+:root[data-kyu-theme="dark"] .info-line > div:first-child b { color: var(--kyu-key); }
+:root[data-kyu-theme="dark"] .sub-actions .btn { background: var(--kyu-surface); }
+:root[data-kyu-theme="dark"] .sub-actions .btn .ico { color: var(--kyu-ink-2); }
+
+/* ---------- 結果画面（点数 → ランク → 自己ベスト更新 の順に一度だけ見せる） ---------- */
+:root[data-kyu-theme] .res-score {
+  border-radius: var(--kyu-r-lg); padding: 18px 12px 18px;
+  display: flex; flex-direction: column; align-items: center;
+}
+:root[data-kyu-theme] .res-score .num { font-family: var(--kyu-num); font-weight: 800; letter-spacing: -.01em; animation: kyu-pop .42s var(--kyu-ease) both; }
+:root[data-kyu-theme] .res-score .newbest {
+  display: inline-flex; align-items: center; gap: .35em; margin: 12px auto 0;
+  background: var(--kyu-key); color: var(--kyu-key-ink); border-radius: 999px; padding: 4px 16px 4px 12px;
+  font-size: 15px; font-weight: 900; letter-spacing: .1em; box-shadow: 0 3px 0 var(--kyu-key-ledge);
+  animation: kyu-stamp .5s .32s var(--kyu-ease) both;
+}
+:root[data-kyu-theme] .res-score .newbest::before { content: "★"; font-size: .9em; }
+:root[data-kyu-theme] .res-score .grade { animation: kyu-in .3s .18s both; }
+@keyframes kyu-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes kyu-stamp { 0% { opacity: 0; transform: scale(1.5); } 60% { opacity: 1; transform: scale(.96); } 100% { transform: none; } }
+:root[data-kyu-theme] .cmp div, :root[data-kyu-theme] .stats div, :root[data-kyu-theme] .panel { border-radius: var(--kyu-r); }
+
+:root[data-kyu-theme="dark"] .res-score { background: var(--kyu-surface); border: 1px solid var(--kyu-line); }
+:root[data-kyu-theme="dark"] .res-score .num { font-size: 76px; }
+:root[data-kyu-theme="dark"] .res-score .modetag { letter-spacing: .1em; color: var(--kyu-ink-2); font-weight: 700; }
+:root[data-kyu-theme="dark"] .spark .line { stroke: var(--kyu-ink-2); }
+:root[data-kyu-theme="dark"] .spark .pt { stroke: var(--kyu-ink-2); }
+:root[data-kyu-theme="dark"] .spark .pt.now { fill: var(--kyu-key); stroke: var(--kyu-key); }
+:root[data-kyu-theme="dark"] .notice { border-color: var(--kyu-line); border-left: 3px solid var(--kyu-key); }
+
+:root[data-kyu-theme="bright"] .res-score { background: var(--kyu-surface); border: 2px solid var(--kyu-ink); box-shadow: 0 var(--kyu-depth) 0 var(--kyu-ink); }
+:root[data-kyu-theme="bright"] .res-score .num { font-size: 80px; color: var(--kyu-ink); }
+:root[data-kyu-theme="bright"] .res-score .modetag { font-size: 16px; }
+:root[data-kyu-theme="bright"] .res-score .newbest { border: 2px solid var(--kyu-key-ink); box-shadow: 0 3px 0 var(--kyu-key-ink); font-size: 17px; }
+:root[data-kyu-theme="bright"] .stats b, :root[data-kyu-theme="bright"] .cmp b { font-family: var(--kyu-num); font-size: 26px; }
+:root[data-kyu-theme="bright"] .cmp span { font-size: 14px; }
+:root[data-kyu-theme="bright"] .notice { background: #FFF6D6; border-color: var(--kyu-key-ledge); color: var(--kyu-ink); }
+:root[data-kyu-theme="bright"] .spark .line { stroke: var(--kyu-ink); }
+:root[data-kyu-theme="bright"] .spark .pt.now { fill: var(--kyu-key); stroke: var(--kyu-key-ink); }
+
+/* ---------- シート（設定など） ---------- */
+:root[data-kyu-theme] .sheet { border-radius: var(--kyu-r-lg) var(--kyu-r-lg) 0 0; }
+:root[data-kyu-theme="bright"] .sheet { background: var(--kyu-bg); }
+:root[data-kyu-theme="bright"] .setting-row { border-radius: var(--kyu-r); }
+
+/* ---------- 低い画面（375x667・320x568）：タイトルのスタートを最初の画面に入れる ---------- */
+@media (max-height: 700px) {
+  :root[data-kyu-theme] .ready-actions .primary { min-height: 60px; font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-kyu-theme] .screen:not([hidden]),
+  :root[data-kyu-theme] .res-score .num,
+  :root[data-kyu-theme] .res-score .newbest,
+  :root[data-kyu-theme] .res-score .grade { animation: none; }
+  :root[data-kyu-theme] .btn, :root[data-kyu-theme] .iconbtn { transition: none; }
+}
