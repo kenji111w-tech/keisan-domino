@@ -70,6 +70,8 @@
   var G = NT.shell({
     id: GAME, no: '③', title: '計算ドミノ', unit: '枚',
     catch: '答えが つぎの 問題の 最初の数に。どこまで ならぶかな？',
+    kyuTut: '答えが つぎの 問題の 最初の数に なるよ',
+    kyuResult: 'おつかれさま！ 計算、ばっちり つながったね',
     hero: '<div class="hero-row" aria-hidden="true">' + [{ a: 7, op: '+', b: 5, ans: 12 }, { a: 12, op: '−', b: 4, ans: 8 }, { a: 8, op: '×', b: 3, ans: 24 }, { a: 24, op: '÷', b: 6, ans: 4 }]
       .map(function (p, i) { return tileHTML(p, i * 10); }).join('') + '</div>',
     modes: [

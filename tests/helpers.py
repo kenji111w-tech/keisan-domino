@@ -9,6 +9,10 @@ import socketserver
 import sys
 import threading
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kyuppo_kit_pw  # キュッポ工房キットの読みこみを手元のファイルで返す（KYUPPO_KIT=off で読めない状態）
+kyuppo_kit_pw.install()
+
 KEY = "atama.v1"
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PARENT = os.path.dirname(REPO)

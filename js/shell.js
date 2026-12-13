@@ -5,6 +5,9 @@
   var NT = window.NT;
   var $ = NT.$;
 
+  /* キュッポ工房キット（https://kenji111w-tech.github.io/kit/）。読めなくても何もしないだけ */
+  function kyuSay(t) { try { var k = window.KyuppoBrand; if (k && k.say && t) k.say(t); } catch (e) {} }
+
   NT.shell = function (cfg) {
     var G = {};
     var params = new URLSearchParams(location.search);
@@ -43,6 +46,7 @@
     /* ---------- はじめる前の画面 ---------- */
     var ready = $('#scr-ready');
     ready.innerHTML =
+      '<div id="other-games-slot"></div>' +
       '<div class="bar"><h1>' + cfg.no + ' ' + NT.esc(cfg.title) + '</h1>' +
       '<button class="iconbtn" id="open-settings" aria-label="せってい（音）">' + NT.icon.speaker + '</button></div>' +
       '<div class="ch-banner" id="ch-banner" hidden></div>' +
@@ -144,7 +148,7 @@
       $('#tut-stage').innerHTML = '';
       cfg.tutorial(G, $('#tut-stage'));
     }
-    G.openTutorial = function () { tut.hidden = false; runTut(); };
+    G.openTutorial = function () { tut.hidden = false; runTut(); kyuSay(cfg.kyuTut); };
     function closeTut() { tutClear(); tut.hidden = true; NT.store.setTutorialSeen(cfg.id, true); if (cfg.onTutorialClose) cfg.onTutorialClose(); }
     $('#tut-again').addEventListener('click', runTut);
     $('#tut-skip').addEventListener('click', closeTut);
@@ -242,6 +246,7 @@
       var ag = $('#again'); if (ag) ag.addEventListener('click', function () { G.start(r.againOpts); });
       $('#res-ready').addEventListener('click', function () { G.paintReady(); G.show('scr-ready'); });
       G.show('scr-result');
+      kyuSay(cmp.isBest && !cmp.firstTime ? 'ベスト こうしん！ すごい！' : (typeof cfg.kyuResult === 'function' ? cfg.kyuResult(r, cmp) : cfg.kyuResult));
       if (newStamp) setTimeout(function () { NT.sound.play('stamp'); }, 350);
       return cmp;
     };
@@ -249,6 +254,10 @@
     G.paintReady();
     G.show('scr-ready');
     G.firstTutorial = function () { if (!NT.store.tutorialSeen(cfg.id)) G.openTutorial(); };
+    /* 一覧の「▶ チュートリアル」（?tutorial=1）から来たら、最初に お手本 */
+    var KB = window.KyuppoBrand = window.KyuppoBrand || {};
+    KB.onTutorial = function () { if (tut.hidden) G.openTutorial(); };
+    if (params.get('tutorial') === '1') window.addEventListener('load', function () { if (!KB.ready && tut.hidden) G.openTutorial(); });
     return G;
   };
 })();

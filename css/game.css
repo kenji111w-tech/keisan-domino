@@ -134,3 +134,6 @@ body { overflow-x: hidden; }
   .res-score .num { font-size: 54px; }
   .sub-actions .btn { font-size: 14px; }
 }
+
+/* キュッポ工房の帯（キットが入れる。読めないときは高さ0） */
+#other-games-slot.kyb-slot-filled { margin-bottom: 10px; }
