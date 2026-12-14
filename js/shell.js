@@ -234,13 +234,28 @@
         var u = NT.selfURL(); if (u) lines.push(u);
         shareText = lines.join('\n');
       }
-      h += '<div class="panel"><h3>けっかを おくる（問題の中身は 入りません）</h3>' + NT.shareBlockHTML(shareText) + '</div>';
+      h += '<div class="panel"><h3>けっかを おくる（問題の中身は 入りません）</h3>' + NT.shareBlockHTML(shareText) +
+        '<button class="btn wide card-btn" id="res-card">けっかを 画像で 保存</button></div>';
       h += '<div class="res-actions">' +
         (G.isChallenge ? NT.challengeNextHTML(cfg.id) : '<button class="btn primary" id="again">もう一度</button>') +
         '<button class="btn" id="res-ready">' + (G.isChallenge ? 'もどる' : 'モードを えらぶ') + '</button>' +
         '<a class="btn" href="' + NT.esc(NT.homeURL()) + '">ほかの ゲーム</a></div>';
       el.innerHTML = h;
       NT.bindShare(shareText);
+      /* 結果を画像で保存（js/kyu-daily.js：このゲームの中だけで 完結） */
+      var KD = window.KyuDaily;
+      var cardInfo = {
+        game: cfg.title, mode: G.isChallenge ? '今日のチャレンジ' : (r.modeTag || G.modeLabel(r.mode)), date: NT.today(),
+        score: r.cardScore != null ? r.cardScore : r.rec.score, unit: r.cardUnit != null ? r.cardUnit : cfg.unit, lines: r.cardLines || [], lineMax: r.lineMax, rank: r.cardRank || null,
+        stars: r.cardStars, starMax: r.cardStarMax, newBest: !!(cmp.isBest && !cmp.firstTime), art: r.cardArt, theme: cfg.cardTheme || null
+      };
+      G.makeCard = function () { return KD ? KD.card(cardInfo) : null; };
+      $('#res-card').hidden = !KD;
+      $('#res-card').addEventListener('click', function () {
+        var c = G.makeCard(); if (!c) return;
+        NT.sound.play('tap');
+        KD.save(c, ((window.NT_HERE || {}).repo || cfg.id) + '-' + cardInfo.date + '-' + r.rec.score + '.png', cfg.title, cfg.title + ' ' + cardInfo.score + cfg.unit);
+      });
       $('#res-stamps').addEventListener('click', G.openStamps);
       $('#res-settings').addEventListener('click', function () { NT.openModal('settings'); });
       var ag = $('#again'); if (ag) ag.addEventListener('click', function () { G.start(r.againOpts); });

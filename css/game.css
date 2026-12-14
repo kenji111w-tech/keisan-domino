@@ -192,3 +192,6 @@ body { overflow-x: hidden; }
   /* 320x568：点数のすぐ下に「もう一度」（くらべ・くわしい数字はその下へ）。右下の刻印にボタンがかからない */
   :root[data-kyu-theme] #scr-result > .stats, :root[data-kyu-theme] #scr-result > .cmp { order: 2; }
 }
+
+/* けっかを 画像で 保存（js/kyu-daily.js） */
+.card-btn { margin-top: 10px; min-height: 48px; }

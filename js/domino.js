@@ -289,6 +289,7 @@
       extraHTML: '<div class="panel"><h3>ならべた ドミノ（よこに スクロール）</h3><div class="row res-row" id="res-row" tabindex="0">' + rowHTML + '</div></div>',
       stats: [[(avg / 1000).toFixed(1) + '<small>秒</small>', '平均 回答時間', 'res-avg'], [hardOps + '<small>回</small>', '× ÷ の 問題'], [maxV, 'いちばん 大きい 答え']],
       shareLines: ['🁢 ' + new Array(Math.min(10, Math.ceil(my.n / 5)) + 1).join('▮') + ' ' + my.n + '枚ならべた', '⏱ 平均 ' + (avg / 1000).toFixed(1) + '秒'],
+      cardLines: [my.n + '枚 ならべた', '平均 回答時間 ' + (avg / 1000).toFixed(1) + '秒', '× ÷ の 問題 ' + hardOps + '回・いちばん 大きい 答え ' + maxV],
       chDetail: {}
     });
   }
@@ -323,6 +324,7 @@
 
   // テスト・確認用（遊びには影響しない）
   window.__domino = {
+    G: G,
     nextProblem: function (seed) { var r = NT.rng(seed); return function (v, k, prev) { return nextProblem(r, v, k, prev); }; },
     chain: function (seed, steps, shift) {
       var r = NT.rng(seed), v = 1 + Math.floor(r() * 9), out = [], prev = null;
